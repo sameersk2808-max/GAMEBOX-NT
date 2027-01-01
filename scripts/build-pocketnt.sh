@@ -56,7 +56,7 @@ XML
 }
 
 build() {
-  prepare
+  [[ -d "$SOURCE_DIR/.git" ]] || prepare
   cd "$SOURCE_DIR"
   export POCKETNT_APP_ID=com.gamebox.nt
   export POCKETNT_REQUIRE_ARM64EC=1
@@ -68,7 +68,28 @@ build() {
 
 source_archive() {
   test -d "$SOURCE_DIR/.git" || prepare
-  tar -czf "$ROOT/GAMEBOX-NT-corresponding-source.tar.gz" --exclude=.git -C "$SOURCE_DIR" .
+  cat > "$SOURCE_DIR/GAMEBOX-NT-REBUILD.sh" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+export POCKETNT_APP_ID=com.gamebox.nt
+export POCKETNT_REQUIRE_ARM64EC=1
+./scripts/build_apk.sh
+mv build-apk/PocketNT.apk build-apk/GAMEBOX-NT.apk
+SH
+  chmod +x "$SOURCE_DIR/GAMEBOX-NT-REBUILD.sh"
+  cat > "$SOURCE_DIR/GAMEBOX-NT-SOURCE-INFO.md" <<'INFO'
+# GAMEBOX-NT corresponding source
+
+This is a modified version of PocketNT, distributed under GPL-3.0 with the upstream additional terms.
+Upstream: https://github.com/everettjf/PocketNT
+Pinned commit: ${POCKETNT_REF}
+Modified project: https://github.com/sameersk2808-max/GAMEBOX-NT
+
+The app uses the package ID com.gamebox.nt and the GAMEBOX-NT name and launcher icon.
+Build with the Android NDK, Android SDK, CMake, Ninja, Zig, llvm-mingw and JDK as described in docs/development.md.
+Run ./GAMEBOX-NT-REBUILD.sh to build the APK.
+INFO
+  tar -czf "$ROOT/GAMEBOX-NT-corresponding-source.tar.gz" --exclude=.git --exclude=build --exclude=build-apk -C "$SOURCE_DIR" .
   echo "Created GPL corresponding source archive"
 }
 
