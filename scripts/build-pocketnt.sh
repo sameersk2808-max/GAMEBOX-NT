@@ -82,7 +82,7 @@ SH
 
 This is a modified version of PocketNT, distributed under GPL-3.0 with the upstream additional terms.
 Upstream: https://github.com/everettjf/PocketNT
-Pinned commit: ${POCKETNT_REF}
+Pinned commit: 38e45ef41648dc94b9eec4fc195b19626efd2572
 Modified project: https://github.com/sameersk2808-max/GAMEBOX-NT
 
 The app uses the package ID com.gamebox.nt and the GAMEBOX-NT name and launcher icon.
