@@ -38,3 +38,5 @@ The complete corresponding upstream source revision and GAMEBOX-NT build/brandin
 - GAMEBOX-NT source: https://github.com/sameersk2808-max/GAMEBOX-NT
 
 Windows is Microsoft's product and is not included in the APK. Users must comply with Microsoft's Windows license terms. GAMEBOX-NT is not affiliated with Microsoft, Google or the PocketNT maintainers.
+
+Latest CI fix: the build script now creates the Android debug keystore on clean GitHub runners before APK signing.
