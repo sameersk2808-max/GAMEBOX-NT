@@ -21,6 +21,21 @@ prepare() {
   sed -i 's/PocketNT dev/GAMEBOX-NT/g' "$SOURCE_DIR/scripts/build_apk.sh"
   sed -i 's#everettjf/PocketNT#sameersk2808-max/GAMEBOX-NT#g' "$SOURCE_DIR/app/src/com/pocketnt/app/Updates.java"
   sed -i 's#https://pocketnt.com#https://github.com/sameersk2808-max/GAMEBOX-NT#g; s#https://github.com/everettjf/PocketNT#https://github.com/sameersk2808-max/GAMEBOX-NT#g' "$SOURCE_DIR/app/src/com/pocketnt/app/About.java"
+  python3 - "$SOURCE_DIR/app/src/com/pocketnt/app/About.java" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+s = p.read_text()
+needle = "        words.addView(version);"
+replacement = needle + """
+        TextView origin = new TextView(b.getContext());
+        origin.setText("Modified fork based on PocketNT (GPL-3.0)");
+        origin.setTextSize(11);
+        origin.setTextColor(a.getColor(R.color.faint));
+        words.addView(origin);"""
+if needle not in s:
+    raise SystemExit("Could not add required modified-fork attribution to About screen")
+p.write_text(s.replace(needle, replacement, 1))
+PY
   sed -i 's/android:icon="@drawable/ic_launcher"/android:icon="@drawable/ic_gamebox_launcher"/' "$SOURCE_DIR/app/AndroidManifest.xml"
   sed -i 's/android:versionCode="66"/android:versionCode="67"/; s/android:versionName="0.6.3"/android:versionName="0.7.0"/' "$SOURCE_DIR/app/AndroidManifest.xml"
 
