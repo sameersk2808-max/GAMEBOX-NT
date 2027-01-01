@@ -38,7 +38,7 @@ if needle not in s:
     raise SystemExit("Could not add required modified-fork attribution to About screen")
 p.write_text(s.replace(needle, replacement, 1))
 PY
-  sed -i 's/android:icon="@drawable/ic_launcher"/android:icon="@drawable/ic_gamebox_launcher"/' "$SOURCE_DIR/app/AndroidManifest.xml"
+  sed -i 's#android:icon="@drawable/ic_launcher"#android:icon="@drawable/ic_gamebox_launcher"#' "$SOURCE_DIR/app/AndroidManifest.xml"
   sed -i 's/android:versionCode="66"/android:versionCode="67"/; s/android:versionName="0.6.3"/android:versionName="0.7.0"/' "$SOURCE_DIR/app/AndroidManifest.xml"
 
   mkdir -p "$SOURCE_DIR/app/res/drawable"
