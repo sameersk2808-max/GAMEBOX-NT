@@ -129,7 +129,7 @@ class MainActivity : Activity() {
         heading("DESKTOP")
         card("📁  File Explorer", "Browse files and folders on this Android device") { openFileExplorer() }
         card("⚙  Desktop Settings", "Display options and desktop preferences") { showSettings() }
-        card("▣  My Windows", "Open and switch between GAMEBOX app panels") { showWindows() }
+        card("▣  My Windows", "Manage GAMEBOX panels; Android split-screen resizing is supported where the device allows it") { showWindows() }
         card("🎮  PC Games Library", "Browse the planned PC game compatibility library") { showGames() }
         heading("INSTALLED ANDROID APPS")
         val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
@@ -203,8 +203,8 @@ class MainActivity : Activity() {
         title.text = "Compatibility Status"
         content.removeAllViews()
         heading("WINDOWS RUNTIME")
-        card("Not integrated", "A complete Windows app/game engine cannot be added as a small UI change. It needs a compatible runtime, CPU translation where needed, graphics/audio/input layers, filesystem integration, licensing review and device-specific testing.") { }
-        card("What works now", "Desktop shell, installed Android app launcher, Android file picker entry, settings information and app-panel navigation.") { }
+        card("Not integrated", "No Windows runtime is bundled. Wine/Box64, a Linux userspace, x86/x64 translation, graphics/audio/input bridges and per-game compatibility work are still required. A label or installer screen cannot make arbitrary Windows software run.") { }
+        card("What works now", "Desktop shell, Android app launcher, Android file picker, settings, panel navigation and Android OS split-screen resizing where supported.") { }
         card("Back to Desktop", "Return to desktop") { showDesktop() }
     }
 
