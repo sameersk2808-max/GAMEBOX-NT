@@ -6,12 +6,14 @@ POCKETNT_REF="${POCKETNT_REF:-38e45ef41648dc94b9eec4fc195b19626efd2572}"
 REPO_URL="https://github.com/everettjf/PocketNT.git"
 
 prepare() {
-  if [[ ! -d "$SOURCE_DIR/.git" ]]; then
+  if [[ ! -f "$SOURCE_DIR/.gamebox-source-ready" ]]; then
     rm -rf "$SOURCE_DIR"
-    git clone "$REPO_URL" "$SOURCE_DIR"
+    mkdir -p "$SOURCE_DIR"
+    curl -fLsS "$REPO_URL/archive/$POCKETNT_REF.tar.gz" -o "$ROOT/pocketnt-source.tar.gz"
+    tar -xzf "$ROOT/pocketnt-source.tar.gz" --strip-components=1 -C "$SOURCE_DIR"
+    rm "$ROOT/pocketnt-source.tar.gz"
+    touch "$SOURCE_DIR/.gamebox-source-ready"
   fi
-  git -C "$SOURCE_DIR" fetch --depth 1 origin "$POCKETNT_REF"
-  git -C "$SOURCE_DIR" checkout --detach "$POCKETNT_REF"
   test -f "$SOURCE_DIR/scripts/build_apk.sh"
   test -f "$SOURCE_DIR/kernel/CMakeLists.txt"
   test -f "$SOURCE_DIR/LICENSE"
@@ -56,7 +58,7 @@ XML
 }
 
 build() {
-  [[ -d "$SOURCE_DIR/.git" ]] || prepare
+  [[ -f "$SOURCE_DIR/.gamebox-source-ready" ]] || prepare
   cd "$SOURCE_DIR"
   export POCKETNT_APP_ID=com.gamebox.nt
   export POCKETNT_REQUIRE_ARM64EC=1
@@ -67,7 +69,7 @@ build() {
 }
 
 source_archive() {
-  test -d "$SOURCE_DIR/.git" || prepare
+  test -f "$SOURCE_DIR/.gamebox-source-ready" || prepare
   cat > "$SOURCE_DIR/GAMEBOX-NT-REBUILD.sh" <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -89,7 +91,7 @@ The app uses the package ID com.gamebox.nt and the GAMEBOX-NT name and launcher 
 Build with the Android NDK, Android SDK, CMake, Ninja, Zig, llvm-mingw and JDK as described in docs/development.md.
 Run ./GAMEBOX-NT-REBUILD.sh to build the APK.
 INFO
-  tar -czf "$ROOT/GAMEBOX-NT-corresponding-source.tar.gz" --exclude=.git --exclude=build --exclude=build-apk -C "$SOURCE_DIR" .
+  tar -czf "$ROOT/GAMEBOX-NT-corresponding-source.tar.gz" --exclude=.git --exclude=.gamebox-source-ready --exclude=build --exclude=build-apk -C "$SOURCE_DIR" .
   echo "Created GPL corresponding source archive"
 }
 
