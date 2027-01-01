@@ -62,6 +62,17 @@ build() {
   cd "$SOURCE_DIR"
   export POCKETNT_APP_ID=com.gamebox.nt
   export POCKETNT_REQUIRE_ARM64EC=1
+  # PocketNT's build script signs with the standard Android debug keystore.
+  # GitHub-hosted runners do not create that file automatically.
+  mkdir -p "$HOME/.android"
+  if [[ ! -f "$HOME/.android/debug.keystore" ]]; then
+    keytool -genkeypair -noprompt \
+      -keystore "$HOME/.android/debug.keystore" \
+      -storepass android -keypass android \
+      -alias androiddebugkey \
+      -dname "CN=Android Debug,O=Android,C=US" \
+      -keyalg RSA -keysize 2048 -validity 10000
+  fi
   ./scripts/build_apk.sh
   test -s build-apk/PocketNT.apk
   mv build-apk/PocketNT.apk build-apk/GAMEBOX-NT.apk
