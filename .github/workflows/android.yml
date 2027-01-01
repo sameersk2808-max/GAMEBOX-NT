@@ -1,51 +1,66 @@
-name: GAMEBOX-NT Windows Runtime APK
+name: GAMEBOX-NT PocketNT Runtime APK
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  build-winlator-runtime:
-    runs-on: ubuntu-latest
+  build-pocketnt-runtime:
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
+    env:
+      POCKETNT_REF: 38e45ef41648dc94b9eec4fc195b19626efd2572
+      POCKETNT_REQUIRE_ARM64EC: "1"
+      POCKETNT_APP_ID: com.gamebox.nt
     steps:
       - name: Checkout GAMEBOX-NT
         uses: actions/checkout@v4
-
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
-
-      - name: Set up Android SDK, NDK and CMake
-        uses: android-actions/setup-android@v3
-
-      - name: Install pinned Android toolchains
+          java-version: "21"
+      - name: Install native build tools
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;24.0.8215888" "cmake;3.22.1"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.6"
-
-      - name: Fetch and prepare Winlator runtime source
-        run: bash scripts/build-runtime.sh prepare
-        env:
-          WINLATOR_REF: 21fb449e9792825dfbaa220c307c0da7f18d074d
-
-      - name: Build GAMEBOX-NT runtime APK
-        run: bash scripts/build-runtime.sh build
-
-      - name: Upload runtime APK
+          sudo apt-get update -q
+          sudo apt-get install -yq ninja-build
+          pip install --break-system-packages ziglang==0.17.0 || pip install --break-system-packages ziglang
+          printf '#!/bin/sh\nexec python3 -m ziglang "$@"\n' | sudo tee /usr/local/bin/zig >/dev/null
+          sudo chmod +x /usr/local/bin/zig
+          zig version
+      - name: Install llvm-mingw ARM64EC toolchain
+        run: |
+          curl -fLsS -o /tmp/llvm-mingw.tar.xz https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64.tar.xz
+          echo "7f4e94c4c3a22644d55d161c15c3c0cb4aae2373a83af87e460bb8c0af7058be  /tmp/llvm-mingw.tar.xz" | sha256sum -c -
+          sudo mkdir -p /opt/llvm-mingw
+          sudo tar -xJf /tmp/llvm-mingw.tar.xz -C /opt/llvm-mingw --strip-components=1
+          rm /tmp/llvm-mingw.tar.xz
+          echo "/opt/llvm-mingw/bin" >> "$GITHUB_PATH"
+      - name: Install Android SDK and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" "build-tools;36.0.0" "platforms;android-36" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+      - name: Fetch and brand PocketNT source
+        run: bash scripts/build-pocketnt.sh prepare
+      - name: Build GAMEBOX-NT Android runtime
+        run: bash scripts/build-pocketnt.sh build
+      - name: Package corresponding source for GPL compliance
+        run: bash scripts/build-pocketnt.sh source-archive
+      - name: Upload GAMEBOX-NT APK
         uses: actions/upload-artifact@v4
         with:
-          name: GAMEBOX-NT-Windows-Runtime-debug-apk
-          path: .runtime-src/app/app/build/outputs/apk/debug/app-debug.apk
+          name: GAMEBOX-NT-PocketNT-runtime-debug-apk
+          path: .pocketnt-source/build-apk/GAMEBOX-NT.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
+      - name: Upload corresponding source archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: GAMEBOX-NT-GPL-corresponding-source
+          path: GAMEBOX-NT-corresponding-source.tar.gz
+          if-no-files-found: error
+          retention-days: 30
