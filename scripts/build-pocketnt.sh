@@ -9,7 +9,7 @@ prepare() {
   if [[ ! -f "$SOURCE_DIR/.gamebox-source-ready" ]]; then
     rm -rf "$SOURCE_DIR"
     mkdir -p "$SOURCE_DIR"
-    curl -fLsS "$REPO_URL/archive/$POCKETNT_REF.tar.gz" -o "$ROOT/pocketnt-source.tar.gz"
+    curl -fLsS "https://codeload.github.com/everettjf/PocketNT/tar.gz/$POCKETNT_REF" -o "$ROOT/pocketnt-source.tar.gz"
     tar -xzf "$ROOT/pocketnt-source.tar.gz" --strip-components=1 -C "$SOURCE_DIR"
     rm "$ROOT/pocketnt-source.tar.gz"
     touch "$SOURCE_DIR/.gamebox-source-ready"
